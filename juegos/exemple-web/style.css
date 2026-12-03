@@ -1,0 +1,192 @@
+/* Escenario original de Flash: 640 x 450 px. Todo se posiciona en esas coordenadas
+   y el conjunto se escala para ajustarse a la ventana (ver app.js → fit()). */
+:root {
+  --sans: Arial, "Liberation Sans", Helvetica, sans-serif;
+  --verdana: Verdana, "DejaVu Sans", Geneva, sans-serif;
+  --bauhaus: "Bauhaus Md BT", "Bauhaus 93", Bahnschrift, "Trebuchet MS", Verdana, sans-serif;
+  --page: #fff;
+}
+@media (prefers-color-scheme: dark) { :root { --page: #1b1b1b; } }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--page); overflow: hidden; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+#viewport { position: fixed; inset: 0; overflow: hidden; }
+
+#stage {
+  position: absolute; left: 0; top: 0; width: 640px; height: 480px;
+  transform-origin: 0 0; overflow: hidden; background: #fff; font-family: var(--sans);
+}
+#stage > * { position: absolute; }
+#scene { left: 0; top: 0; width: 640px; height: 450px; pointer-events: none; user-select: none; }
+
+/* zonas activas (botones invisibles del SWF) */
+#hits { inset: 0; }
+#hits svg { position: absolute; cursor: pointer; overflow: visible; outline: none; }
+#hits svg path { fill: transparent; stroke: none; pointer-events: all; }
+#hits svg:focus-visible { outline: 2px solid #f90; outline-offset: 1px; }
+/* etiquetas emergentes (estado «over» de cada botón) */
+#overs { inset: 0; pointer-events: none; }
+#overs img { position: absolute; display: none; user-select: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+#overs img.on { display: block; }
+
+/* panel de descripción: campos «titulo» y «a1» del SWF */
+#panel { inset: 0; pointer-events: none; }
+#titulo {
+  position: absolute; left: 394.8px; top: 48.3px; width: 222.8px; height: 54px; overflow: hidden;
+  font: 20px/22px var(--bauhaus); color: #036;
+}
+#a1 {
+  position: absolute; left: 395.05px; top: 105.2px; width: 223.65px; height: 324.9px;
+  overflow-y: scroll; overflow-x: hidden; pointer-events: auto; scrollbar-width: none;
+  font: 19px/23px var(--bauhaus); color: #036; text-align: justify; hyphens: auto;
+}
+#a1::-webkit-scrollbar { display: none; }
+#a1:focus-visible { outline: 2px solid #f90; outline-offset: 1px; }
+
+/* barra de desplazamiento propia (equivale al componente FScrollBar del SWF) */
+#sb { left: 622.9px; top: 102.75px; width: 16px; height: 325.5px; display: flex; flex-direction: column; user-select: none; touch-action: none; }
+#sb button { flex: none; width: 16px; height: 16px; padding: 0; border: 1px solid #fff; border-right-color: #404040; border-bottom-color: #404040; background: #d4d0c8; cursor: default; position: relative; }
+#sb button::after { content: ""; position: absolute; left: 3.5px; top: 4.5px; border: 4px solid transparent; }
+#sb .up::after { border-bottom: 5px solid #000; top: 3px; }
+#sb .down::after { border-top: 5px solid #000; top: 5px; }
+#sb button:active { border-color: #404040 #fff #fff #404040; }
+#sb .track { flex: 1; position: relative; background: repeating-conic-gradient(#e8e6e0 0 25%, #fff 0 50%) 0 0 / 2px 2px; }
+#sb .thumb { position: absolute; left: 0; right: 0; top: 0; height: 40px; border: 1px solid #fff; border-right-color: #404040; border-bottom-color: #404040; background: #d4d0c8; }
+#sb.off button { opacity: .5; }
+#sb.off .thumb { display: none; }
+
+/* carga */
+#loader { inset: 0; background: #fff; }
+#loader img { left: 0; top: 0; width: 640px; height: 450px; }
+#loader p { position: absolute; left: 87.7px; top: 127.3px; margin: 0; font: 25px/30px var(--verdana); color: #006; white-space: nowrap; }
+#loader i { position: absolute; left: 179.9px; top: 240.8px; width: 121px; height: 17px; background: #06c; border: 1px solid #900; }
+#loader b { display: block; height: 15px; width: 0; background: #036; border-right: 1px solid #fc0; }
+
+/* botón pantalla completa (fuera del escenario) */
+#fs {
+  position: fixed; right: 8px; bottom: 8px; z-index: 5; width: 32px; height: 32px; padding: 0;
+  display: grid; place-items: center; border: 1px solid rgba(0,0,0,.35); border-radius: 6px;
+  background: rgba(255,255,255,.75); color: #000; cursor: pointer; opacity: .55;
+}
+#fs:hover, #fs:focus-visible { opacity: 1; }
+@media (prefers-color-scheme: dark) { #fs { background: rgba(0,0,0,.55); color: #fff; border-color: rgba(255,255,255,.4); } }
+body.is-fs #fs { display: none; }
+
+/* ==================================================================
+ * AÑADIDOS 2026 — niveles de tiempo, doble clic y vídeo «Cómo se juega»
+ * ================================================================== */
+.tl-picker { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font: 600 13px/1.2 var(--tl-font, Arial, sans-serif); color: var(--tl-fg, #00006b); }
+.tl-picker .tl-tit { margin-right: 2px; }
+.tl-picker button {
+  font: inherit; cursor: pointer; padding: 5px 11px; border-radius: 6px;
+  border: 1px solid var(--tl-bd, #00006b); background: var(--tl-bg, rgba(255,255,255,.55)); color: var(--tl-fg, #00006b);
+}
+.tl-picker button.on { background: var(--tl-on, #00006b); color: var(--tl-on-fg, #ffcc00); border-color: var(--tl-on, #00006b); }
+.tl-picker button:focus-visible, .tl-video-btn:focus-visible { outline: 2px solid #f90; outline-offset: 1px; }
+.tl-hud {
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+  font: 700 14px/1 var(--tl-font, Arial, sans-serif); padding: 6px 10px; border-radius: 6px;
+  background: var(--tl-hud-bg, #00006b); color: var(--tl-hud-fg, #ffcc00); pointer-events: none;
+}
+.tl-hud.tl-low { background: #c8102e; color: #fff; animation: tl-pulse .5s ease-in-out infinite alternate; }
+@keyframes tl-pulse { to { transform: scale(1.08); } }
+.tl-toast {
+  position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 9999;
+  padding: 14px 26px; border-radius: 10px; background: rgba(200,16,46,.95); color: #fff;
+  font: 700 24px/1.2 var(--tl-font, Arial, sans-serif); box-shadow: 0 6px 24px rgba(0,0,0,.4); pointer-events: none;
+  animation: tl-in .25s ease-out;
+}
+@keyframes tl-in { from { opacity: 0; transform: translate(-50%, -50%) scale(.8); } }
+.tl-video-btn {
+  cursor: pointer; font: 600 13px/1 var(--tl-font, Arial, sans-serif); padding: 7px 12px; border-radius: 6px;
+  border: 1px solid var(--tl-bd, #00006b); background: var(--tl-bg, rgba(255,255,255,.55)); color: var(--tl-fg, #00006b);
+}
+.tl-video-btn:hover { filter: brightness(1.1); }
+/* etiqueta seleccionada con doble clic (después se pulsa el destino) */
+.dbl-sel { outline: 3px solid #f90 !important; outline-offset: 2px; box-shadow: 0 0 0 6px rgba(255,153,0,.35) !important; z-index: 60 !important; animation: tl-sel 1s ease-in-out infinite alternate; }
+@keyframes tl-sel { to { outline-color: #ffd27a; } }
+.tl-modal { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; background: rgba(0,0,0,.75); padding: 16px; }
+.tl-box { position: relative; width: min(960px, 100%); }
+.tl-box video { display: block; width: 100%; max-height: calc(100vh - 80px); border-radius: 8px; background: #000; }
+.tl-close { position: absolute; right: -6px; top: -38px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: #fff; color: #000; font: 700 16px/32px Arial, sans-serif; cursor: pointer; }
+
+/* (corrección) las zonas activas son invisibles: el <use> clonado no heredaba «fill: transparent»
+   y se veían como cajas naranjas tapando la placa */
+#hits svg > g { opacity: 0; }
+
+/* barra inferior del modo reto (30 px bajo la placa) */
+#reto {
+  left: 0; top: 450px; width: 640px; height: 30px; padding: 0 36px 0 6px; display: flex; align-items: center; gap: 7px;
+  background: #036; color: #fff; --tl-font: var(--sans); --tl-fg: #fff; --tl-bd: rgba(255,255,255,.45); --tl-bg: transparent;
+  --tl-on: #f90; --tl-on-fg: #036; --tl-hud-bg: #fff; --tl-hud-fg: #036;
+}
+#reto .modo { display: flex; }
+#reto .modo button { font: 700 11px/1 var(--sans); padding: 5px 8px; border: 1px solid rgba(255,255,255,.45); background: transparent; color: #fff; cursor: pointer; }
+#reto .modo button:first-child { border-radius: 5px 0 0 5px; }
+#reto .modo button:last-child { border-radius: 0 5px 5px 0; border-left: 0; }
+#reto .modo button.on { background: #f90; color: #036; border-color: #f90; }
+#reto .tl-picker { font-size: 11px; gap: 3px; }
+#reto .tl-picker button { padding: 4px 6px; border-radius: 4px; }
+#reto .tl-hud { font-size: 11px; padding: 4px 6px; min-width: 48px; }
+#reto .tl-score { font: 700 11px/1 var(--sans); min-width: 44px; }
+#reto .tl-video-btn { margin-left: auto; font-size: 11px; padding: 5px 7px; }
+#stage.reto #overs img.on { display: none; }
+#stage.reto #overs img.sol { display: block; animation: tl-sel .4s ease-in-out infinite alternate; }
+#stage.reto #a1 { text-align: left; }
+.reto-q, .reto-h, .reto-r { display: block; font-size: 16px; line-height: 20px; margin: 4px 0; }
+.reto-obj { display: block; font-size: 21px; line-height: 25px; color: #c60; margin: 4px 0 10px; }
+.reto-r { font-weight: bold; margin-top: 12px; }
+.reto-r.ok { color: #080; }
+.reto-r.ko { color: #c00; }
+#stage.ok #a1 { box-shadow: inset 0 0 0 3px #0a0; }
+#stage.ko #a1 { box-shadow: inset 0 0 0 3px #c00; }
+
+/* ==================================================================
+ * IDIOMAS 2026 — selector ES · VA · EN
+ * ================================================================== */
+.lang-switch { display: inline-flex; gap: 0; font: 700 12px/1 var(--tl-font, Arial, sans-serif); }
+.lang-switch button {
+  font: inherit; cursor: pointer; padding: 5px 8px; border: 1px solid var(--tl-bd, #00006b);
+  background: var(--tl-bg, rgba(255,255,255,.55)); color: var(--tl-fg, #00006b); margin-left: -1px;
+}
+.lang-switch button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.lang-switch button:last-child { border-radius: 0 6px 6px 0; }
+.lang-switch button.on { background: var(--tl-on, #00006b); color: var(--tl-on-fg, #ffcc00); border-color: var(--tl-on, #00006b); position: relative; }
+.lang-switch button:focus-visible { outline: 2px solid #f90; outline-offset: 1px; }
+
+/* etiquetas emergentes traducidas: se pinta el texto encima del globo original */
+#overs .ov-t {
+  position: absolute; display: none; box-sizing: border-box; padding: 0 4px; border-radius: 50%; background: #00ff99;
+  align-items: center; justify-content: center; text-align: center; pointer-events: none;
+  font: 12.5px/1.1 'Times New Roman', Times, serif; color: #00006b;
+}
+#stage.trad #overs img.on + .ov-t { display: flex; }
+#stage.trad.reto #overs img.on + .ov-t { display: none; }
+#stage.trad #overs img.sol + .ov-t { display: flex; }
+#reto .lang-switch { font-size: 10px; }
+#reto .tl-picker .tl-tit { display: none; }
+#reto button { white-space: nowrap; }
+#reto .lang-switch button { padding: 4px 5px; }
+#reto { gap: 5px; }
+
+/* títulos de la escena traducidos */
+.tit-tr { position: absolute; display: none; background: #fff; pointer-events: none; white-space: nowrap; }
+#stage.trad .tit-tr { display: block; }
+.tit-tr.t1 { left: 3px; top: 3px; width: 300px; height: 38px; font: 29px/38px 'Times New Roman', Times, serif; color: #00f; text-shadow: 1px 1px 1px #8080ff; }
+.tit-tr.t2 { left: 0; top: 411px; width: 305px; height: 18px; font: bold 14.5px/18px Arial, Helvetica, sans-serif; color: #000; }
+#reto .tl-picker { flex-wrap: nowrap; }
+#reto .tl-video-btn { font-size: 0; padding: 4px 9px; }
+#reto .tl-video-btn::before { content: '▶'; font-size: 12px; }
+#reto .tl-hud { min-width: 0; }
+
+/* ==================================================================
+ * IDIOMAS 2026 — 25 lenguas: desplegable (sustituye a los botones ES · VA · EN)
+ * ================================================================== */
+.lang-switch { display: inline-flex; align-items: center; }
+.lang-switch select {
+  font: 700 11px/1.2 var(--tl-font, Arial, sans-serif); cursor: pointer; max-width: 128px;
+  padding: 3px 4px; border: 1px solid var(--tl-bd, #00006b); border-radius: 6px;
+  background: var(--tl-bg, rgba(255,255,255,.85)); color: var(--tl-fg, #00006b);
+}
+.lang-switch select:focus-visible { outline: 2px solid #f90; outline-offset: 1px; }

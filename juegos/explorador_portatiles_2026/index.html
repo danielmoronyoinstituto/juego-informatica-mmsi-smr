@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explorador de Portátiles 2026 - Edición PcComponentes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-badge">PC<span>26</span></div>
+      <div>
+        <h1>Explorador de Portátiles 2026</h1>
+        <p>Top Valorados PcComponentes · Entrenador de Conectores y Arquitectura</p>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="laptop-selector">
+        <label for="laptopSelect">Equipo:</label>
+        <select id="laptopSelect"></select>
+      </div>
+
+      <div class="mode-switch">
+        <button id="btnStudy" class="mode-btn active">Modo Estudio</button>
+        <button id="btnQuiz" class="mode-btn">Modo Desafío</button>
+        <button id="btnMixed" class="mode-btn">Desafío Mixto</button>
+      </div>
+
+      <button id="btnSound" class="icon-btn" title="Activar/Desactivar sonido">🔊</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Panel Izquierdo: Visor CAD Interactivo -->
+    <section class="viewer-panel">
+      <div class="viewer-header">
+        <div class="laptop-meta">
+          <h2 id="laptopTitle">ASUS ROG Strix G16 G614PR</h2>
+          <div class="tags" id="laptopTags"></div>
+        </div>
+        <div class="view-tabs" id="viewTabs">
+          <button class="view-tab active" data-view="left">Lateral Izquierdo</button>
+          <button class="view-tab" data-view="right">Lateral Derecho / Trasero</button>
+          <button class="view-tab" data-view="internal">Interior (Placa / Chasis)</button>
+        </div>
+      </div>
+
+      <!-- Barra de Estado del Desafío -->
+      <div id="quizBanner" class="quiz-banner hidden">
+        <div class="quiz-stats">
+          <span class="stat-pill">Puntos: <strong id="scoreVal">0</strong></span>
+          <span class="stat-pill">Racha: <strong id="comboVal">x1</strong></span>
+          <span class="stat-pill">Vidas: <strong id="livesVal">❤️❤️❤️</strong></span>
+          <span class="stat-pill">Tiempo: <strong id="timerVal">25s</strong></span>
+        </div>
+        <div class="quiz-prompt">
+          <span class="badge-target">LOCALIZA EL ELEMENTO:</span>
+          <h3 id="targetName">Puerto HDMI 2.1 FRL</h3>
+          <p id="targetHint">Salida de vídeo de alto ancho de banda hasta 4K 120Hz.</p>
+        </div>
+      </div>
+
+      <!-- Contenedor SVG del Esquema -->
+      <div class="canvas-stage" id="canvasStage">
+        <svg id="laptopSvg" viewBox="0 0 900 440" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="feedbackToast" class="feedback-toast hidden"></div>
+      </div>
+
+      <!-- Opciones Múltiples (para preguntas inversas en modo desafío) -->
+      <div id="reverseOptions" class="reverse-options hidden"></div>
+    </section>
+
+    <!-- Panel Derecho: Ficha Técnica / Resultados -->
+    <aside class="inspector-panel">
+      <div id="studyInspector">
+        <div class="panel-header">
+          <span class="section-tag">FICHA DE INSPECCIÓN</span>
+          <h3 id="partTitle">Selecciona un conector o componente</h3>
+        </div>
+        <div id="partBody" class="part-body">
+          <p class="placeholder-text">
+            Haz clic sobre cualquiera de los puntos iluminados en el esquema del portátil o elige un elemento de la lista inferior para ver sus especificaciones técnicas, velocidad de transferencia y consejos de mantenimiento.
+          </p>
+        </div>
+
+        <div class="parts-list-container">
+          <h4>Elementos en esta vista (<span id="partsCount">0</span>)</h4>
+          <ul id="partsList" class="parts-list"></ul>
+        </div>
+      </div>
+
+      <div id="examSummary" class="exam-summary hidden">
+        <span class="section-tag">RESULTADO DE CERTIFICACIÓN</span>
+        <h3 id="rankTitle">Técnico Hardware Junior</h3>
+        <div class="final-score" id="finalScoreDisplay">0 pts</div>
+        <p id="rankDesc"></p>
+        <div class="summary-metrics">
+          <div><span>Aciertos:</span> <strong id="accCount">0</strong></div>
+          <div><span>Fallos:</span> <strong id="errCount">0</strong></div>
+          <div><span>Precisión:</span> <strong id="accRate">0%</strong></div>
+        </div>
+        <button id="btnRestartQuiz" class="primary-btn">Repetir Evaluación</button>
+      </div>
+    </aside>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
