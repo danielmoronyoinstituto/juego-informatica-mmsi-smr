@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Montaje y mantenimiento de sistemas y componentes informáticos · Juegos</title>
+<meta name="description" content="Portal de juegos interactivos de hardware organizados por las unidades del libro Montaje y mantenimiento de sistemas y componentes informáticos (McGraw-Hill).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Crect x='8' y='8' width='16' height='16' rx='2' fill='none' stroke='%23f59e0b' stroke-width='2.5'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%2338bdf8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="marca">
+    <div class="logo" aria-hidden="true"><span></span></div>
+    <div>
+      <h1 id="libro">Montaje y mantenimiento de sistemas y componentes informáticos</h1>
+      <p id="sub"></p>
+    </div>
+  </div>
+  <div class="lang-switch" title="Idioma / Language"></div>
+</header>
+
+<div class="barra">
+  <input id="buscar" type="search" autocomplete="off" spellcheck="false">
+  <label class="chk"><input id="solo" type="checkbox"> <span id="soloLbl"></span></label>
+  <span id="total" class="total"></span>
+  <span class="esp"></span>
+  <button id="btnAnadir" type="button" class="btn prim"></button>
+  <button id="btnExportar" type="button" class="btn"></button>
+</div>
+
+<main id="unidades"></main>
+
+<details class="ayuda"><summary id="ayudaTit"></summary><p id="ayudaTxt"></p></details>
+<footer><p id="pie"></p></footer>
+<div id="aviso" class="aviso" role="status" hidden></div>
+
+<dialog id="form">
+  <form method="dialog">
+    <h2 id="fTit"></h2>
+    <label><span id="lNombre"></span><input id="fNombre" maxlength="80" autocomplete="off"></label>
+    <label><span id="lUnidad"></span><select id="fUnidad"></select></label>
+    <label><span id="lCarpeta"></span><input id="fCarpeta" maxlength="200" autocomplete="off" spellcheck="false"><small id="ayCarpeta"></small></label>
+    <label><span id="lDesc"></span><textarea id="fDesc" rows="2" maxlength="240"></textarea></label>
+    <label class="corto"><span id="lIcono"></span><input id="fIcono" maxlength="4" autocomplete="off"></label>
+    <p id="fErr" class="err" hidden></p>
+    <div class="f-acc"><button type="button" id="fCancelar" class="btn"></button><button type="submit" id="fGuardar" class="btn prim"></button></div>
+  </form>
+</dialog>
+
+<noscript><p style="padding:2rem">Este portal necesita JavaScript.</p></noscript>
+<script src="catalogo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

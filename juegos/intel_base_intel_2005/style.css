@@ -1,0 +1,192 @@
+/* Escenario original de Flash: 640 x 480 px. Todo se posiciona en esas coordenadas
+   y el conjunto se escala para ajustarse a la ventana (ver app.js → fit()). */
+:root {
+  --sans: Arial, "Liberation Sans", Helvetica, sans-serif;
+  --serif: "Times New Roman", "Liberation Serif", Times, serif;
+  --verdana: Verdana, "DejaVu Sans", Geneva, sans-serif;
+  --gothic: "Century Gothic", "Avenir Next", Avenir, "URW Gothic", "Segoe UI", var(--sans);
+  --page: #fff;
+}
+@media (prefers-color-scheme: dark) { :root { --page: #1b1b1b; } }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--page);
+  overflow: hidden;
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+#viewport { position: fixed; inset: 0; overflow: hidden; }
+
+#stage {
+  position: absolute; left: 0; top: 0;
+  width: 640px; height: 480px;
+  transform-origin: 0 0;
+  overflow: hidden;
+  background: #fff;
+  font-family: var(--sans);
+  touch-action: none;
+}
+#stage > *, #screen > * { position: absolute; }
+#screen { inset: 0; }
+#stage img { display: block; pointer-events: none; }
+.layer { position: absolute; left: 0; top: 0; width: 640px; height: 480px; }
+#stage img { position: absolute; }
+
+#bg { left: 0; top: 0; width: 640px; height: 480px; }
+
+/* pie de página: «Sitio Web diseñado por…» + enlace (texto de 14 px) */
+#www {
+  left: 4px; top: 442.7px; width: 250px; height: 34px;
+  padding-left: 2.4px;
+  font: 14.2px/16.3px var(--sans); color: #000; text-decoration: none;
+  white-space: nowrap;
+}
+#www:hover, #www:focus-visible { text-decoration: underline; }
+
+#logo { left: 471.1px; top: 3px; width: 164.6px; height: 43px; }
+#logolink { left: 467.6px; top: 0.3px; width: 170.7px; height: 51px; }
+
+/* destello crema del ángulo superior derecho al acertar (clip "sonidos" original) */
+#flash { left: 598.6px; top: 0.3px; width: 40.65px; height: 22.15px; background: #fefee5; pointer-events: none; }
+
+/* ---------- texto SVG ---------- */
+svg text { white-space: pre; }
+.sans   { font-family: var(--sans); }
+.serif  { font-family: var(--serif); }
+.verd   { font-family: var(--verdana); }
+.gothic { font-family: var(--gothic); }
+
+/* ---------- botón "Siguiente" / "Reiniciar" ---------- */
+.nbtn {
+  appearance: none; border: 0; padding: 0; margin: 0; background: none;
+  cursor: pointer; color: inherit; font: inherit;
+}
+.nbtn img { position: absolute; left: 0; top: 0; }
+.nbtn span {
+  position: absolute; left: 0; right: 0; text-align: center;
+  font: 19px/1 var(--gothic); color: #ff9; pointer-events: none;
+}
+.nbtn:hover img { filter: brightness(1.18); }
+.nbtn:active img { filter: brightness(.9); }
+.nbtn:focus-visible { outline: 2px solid #ff9; outline-offset: 2px; }
+
+/* ---------- pantalla inicial ---------- */
+#pname {
+  position: absolute; left: 227.05px; top: 265.6px; width: 299.75px; height: 42.35px;
+  border: 0; background: transparent; outline: none;
+  padding: 0 2px 0 2px; margin: 0;
+  font: 25px/42px var(--sans); color: #000;
+  -webkit-user-select: text; user-select: text;
+}
+#pname:focus { background: rgba(255,255,255,.35); }
+
+/* ---------- carga ---------- */
+.bar { position: absolute; left: 137.4px; top: 196.3px; width: 121px; height: 17px; }
+
+/* ---------- tarjeta madre ---------- */
+.marker { position: absolute; pointer-events: none; width: 25.1px; height: 25.15px; overflow: visible; }
+.marker .dots { transform-origin: 12.55px 12.6px; animation: orbit 2.5s linear infinite; }
+@keyframes orbit { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .marker .dots { animation: none; } }
+
+.ball {
+  position: absolute; width: 22.5px; height: 22.5px; cursor: grab; touch-action: none;
+}
+.ball svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.ball.drag { cursor: grabbing; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+.ball b, .row .n {
+  position: absolute; font: 10px/12px var(--verdana); font-weight: normal; color: #ffc;
+  text-align: center; pointer-events: none;
+}
+.ball b { left: 2.73px; top: 4.75px; width: 26.05px; padding: 0 2px; transform-origin: 0 0; transform: scaleX(.6349); }
+
+.row { position: absolute; width: 189px; height: 22.5px; pointer-events: none; }
+.row svg { position: absolute; left: 0; top: 0; }
+.row .n { left: 2.1px; top: 4.95px; width: 17.9px; padding: 0 2px; }
+.row .t {
+  position: absolute; left: 22.73px; top: 0.25px; width: 261.95px;
+  padding: 2px; font: 10px/12px var(--verdana); color: #006;
+  transform-origin: 0 0; transform: scaleX(.6349); white-space: normal;
+}
+
+/* ---------- botón pantalla completa (fuera del escenario) ---------- */
+#fs {
+  position: fixed; right: 8px; bottom: 8px; z-index: 5;
+  width: 32px; height: 32px; padding: 0; display: grid; place-items: center;
+  border: 1px solid rgba(0,0,0,.35); border-radius: 6px;
+  background: rgba(255,255,255,.75); color: #000; cursor: pointer; opacity: .55;
+}
+#fs:hover, #fs:focus-visible { opacity: 1; }
+@media (prefers-color-scheme: dark) { #fs { background: rgba(0,0,0,.55); color: #fff; border-color: rgba(255,255,255,.4); } }
+html:fullscreen #fs, body.is-fs #fs { display: none; }
+
+/* ==================================================================
+ * AÑADIDOS 2026 — niveles de tiempo, doble clic y vídeo «Cómo se juega»
+ * ================================================================== */
+.tl-picker { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font: 600 13px/1.2 var(--tl-font, Arial, sans-serif); color: var(--tl-fg, #00006b); }
+.tl-picker .tl-tit { margin-right: 2px; }
+.tl-picker button {
+  font: inherit; cursor: pointer; padding: 5px 11px; border-radius: 6px;
+  border: 1px solid var(--tl-bd, #00006b); background: var(--tl-bg, rgba(255,255,255,.55)); color: var(--tl-fg, #00006b);
+}
+.tl-picker button.on { background: var(--tl-on, #00006b); color: var(--tl-on-fg, #ffcc00); border-color: var(--tl-on, #00006b); }
+.tl-picker button:focus-visible, .tl-video-btn:focus-visible { outline: 2px solid #f90; outline-offset: 1px; }
+.tl-hud {
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+  font: 700 14px/1 var(--tl-font, Arial, sans-serif); padding: 6px 10px; border-radius: 6px;
+  background: var(--tl-hud-bg, #00006b); color: var(--tl-hud-fg, #ffcc00); pointer-events: none;
+}
+.tl-hud.tl-low { background: #c8102e; color: #fff; animation: tl-pulse .5s ease-in-out infinite alternate; }
+@keyframes tl-pulse { to { transform: scale(1.08); } }
+.tl-toast {
+  position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 9999;
+  padding: 14px 26px; border-radius: 10px; background: rgba(200,16,46,.95); color: #fff;
+  font: 700 24px/1.2 var(--tl-font, Arial, sans-serif); box-shadow: 0 6px 24px rgba(0,0,0,.4); pointer-events: none;
+  animation: tl-in .25s ease-out;
+}
+@keyframes tl-in { from { opacity: 0; transform: translate(-50%, -50%) scale(.8); } }
+.tl-video-btn {
+  cursor: pointer; font: 600 13px/1 var(--tl-font, Arial, sans-serif); padding: 7px 12px; border-radius: 6px;
+  border: 1px solid var(--tl-bd, #00006b); background: var(--tl-bg, rgba(255,255,255,.55)); color: var(--tl-fg, #00006b);
+}
+.tl-video-btn:hover { filter: brightness(1.1); }
+/* etiqueta seleccionada con doble clic (después se pulsa el destino) */
+.dbl-sel { outline: 3px solid #f90 !important; outline-offset: 2px; box-shadow: 0 0 0 6px rgba(255,153,0,.35) !important; z-index: 60 !important; animation: tl-sel 1s ease-in-out infinite alternate; }
+@keyframes tl-sel { to { outline-color: #ffd27a; } }
+.tl-modal { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; background: rgba(0,0,0,.75); padding: 16px; }
+.tl-box { position: relative; width: min(960px, 100%); }
+.tl-box video { display: block; width: 100%; max-height: calc(100vh - 80px); border-radius: 8px; background: #000; }
+.tl-close { position: absolute; right: -6px; top: -38px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: #fff; color: #000; font: 700 16px/32px Arial, sans-serif; cursor: pointer; }
+
+/* posición de los añadidos en el escenario 640 × 480 */
+.tl-intro { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.tl-intro .tl-picker { font-size: 16px; }
+.tl-intro .tl-picker button { padding: 6px 14px; }
+#stage .tl-hud { position: absolute; }
+
+/* ==================================================================
+ * IDIOMAS 2026 — selector ES · VA · EN
+ * ================================================================== */
+.lang-switch { display: inline-flex; gap: 0; font: 700 12px/1 var(--tl-font, Arial, sans-serif); }
+.lang-switch button {
+  font: inherit; cursor: pointer; padding: 5px 8px; border: 1px solid var(--tl-bd, #00006b);
+  background: var(--tl-bg, rgba(255,255,255,.55)); color: var(--tl-fg, #00006b); margin-left: -1px;
+}
+.lang-switch button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.lang-switch button:last-child { border-radius: 0 6px 6px 0; }
+.lang-switch button.on { background: var(--tl-on, #00006b); color: var(--tl-on-fg, #ffcc00); border-color: var(--tl-on, #00006b); position: relative; }
+.lang-switch button:focus-visible { outline: 2px solid #f90; outline-offset: 1px; }
+
+/* ==================================================================
+ * IDIOMAS 2026 — 25 lenguas: desplegable (sustituye a los botones ES · VA · EN)
+ * ================================================================== */
+.lang-switch { display: inline-flex; align-items: center; }
+.lang-switch select {
+  font: 700 11px/1.2 var(--tl-font, Arial, sans-serif); cursor: pointer; max-width: 128px;
+  padding: 3px 4px; border: 1px solid var(--tl-bd, #00006b); border-radius: 6px;
+  background: var(--tl-bg, rgba(255,255,255,.85)); color: var(--tl-fg, #00006b);
+}
+.lang-switch select:focus-visible { outline: 2px solid #f90; outline-offset: 1px; }
